@@ -72,7 +72,7 @@ a:hover .un b { text-decoration: underline; }
 .shell { width: 100%; max-width: none; }
 @media (min-width: 961px) {
   .shell { grid-template-columns: var(--nav-w) minmax(0, var(--content-w)); gap: 0; padding: 0; }
-  nav.side { overflow-y: auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  nav.side { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--line) transparent; -webkit-overflow-scrolling: touch; }
   .workspace-head { display: none; }
   .fab { display: none !important; }
 }
@@ -474,3 +474,9 @@ button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 /* onglets du profil : pleine largeur, comme sur X */
 .gtabs { display: flex !important; width: calc(100% + 2 * var(--gut)) !important; }
 .gtabs button { flex: 1 1 0; min-width: 0; }
+
+/* ---------- barres de défilement : même rendu pour la nav, le fil et le rail ---------- */
+@media (min-width: 961px) {
+  html, nav.side, .rail { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  nav.side, .rail { overflow-x: hidden; }
+}

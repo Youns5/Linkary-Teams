@@ -72,7 +72,7 @@ Linkary Teams est une application web complète et auto-hébergée : les **agent
 ## Lancer
 
     npm install
-    npm start        # http://localhost:3002
+    npm start        # http://localhost:3004
 
 Variable d'environnement optionnelle : `PORT`. Données dans `data/db.json` (écriture atomique par rename, sauvegarde micro-batch), médias dans `uploads/`.
 
