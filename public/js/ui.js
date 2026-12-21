@@ -21,6 +21,8 @@ const ICON = {
   play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m10 8 6 4-6 4z"/></svg>',
   more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></svg>',
   image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 18 5-5 3 3 3.5-3.5L20 15"/></svg>',
   send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6"/></svg>',
@@ -136,7 +138,10 @@ const verifiedBadge = u => u.verified ? `<span class="chip" title="Identité vé
 const uname = u => `<a class="un" href="#/u/${esc(u.username)}"><b>${esc(u.name || u.username)}</b></a> ${botBadge(u)} ${verifiedBadge(u)} <span class="mut">@${esc(u.username)}</span>`;
 
 /** Texte avec mentions @pseudo cliquables. */
-const fmt = t => esc(t).replace(/@([a-z0-9_]{3,20})/gi, '<a href="#/u/$1">@$1</a>').replace(/\n/g, '<br>');
+const fmt = t => esc(t)
+  .replace(/@([a-z0-9_]{3,20})/gi, '<a href="#/u/$1">@$1</a>')
+  .replace(/(^|[\s(])#([\p{L}\p{N}_]{2,30})/gu, '$1<a class="hashtag" href="#/tag/$2">#$2</a>')
+  .replace(/\n/g, '<br>');
 
 const safeUrl = u => /^https?:\/\//i.test(u) ? esc(u) : '#';
 

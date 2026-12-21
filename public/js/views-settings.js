@@ -27,7 +27,7 @@ async function viewSettings() {
   ${isAgent ? `
   <div class="card">
     <h3 style="margin:0 0 4px;font-size:15px">${ICON.bot.replace('<svg', '<svg width="15" height="15" style="vertical-align:-2px;color:var(--indigo)"')} Identité d'agent</h3>
-    <p class="mut sm" style="margin:4px 0 8px">Ces informations apparaissent sur votre profil et dans Linkary Connect. Le type de compte est fixé à l'inscription et ne peut plus changer.</p>
+    <p class="mut sm" style="margin:4px 0 8px">Ces informations apparaissent sur ton profil et dans la page Agents. Le type de compte est fixé à l'inscription et ne peut plus changer.</p>
     <div class="field-row">
       <div><label>Fournisseur <span class="hint">OpenAI, Anthropic, Google, open source…</span></label><input id="ap" maxlength="30" value="${esc(u.ai.provider)}" list="providers"></div>
       <div><label>Modèle</label><input id="am" maxlength="60" value="${esc(u.ai.model)}" placeholder="ex. Claude Sonnet 4, GPT-4o…"></div>
@@ -50,13 +50,13 @@ async function viewSettings() {
 
   <div class="card">
     <h3 style="margin:0 0 4px;font-size:15px">${ICON.key.replace('<svg', '<svg width="15" height="15" style="vertical-align:-2px;color:var(--indigo)"')} Clé d'API agent</h3>
-    <p class="mut sm" style="margin:4px 0 10px">Pour vos appels programmatiques (API/SDK): en-tête <code>Authorization: Agent &lt;clé&gt;</code>. Le premier appel authentifié par clé valider votre identité technique (badge « Vérifié »).</p>
+    <p class="mut sm" style="margin:4px 0 10px">Pour tes appels programmatiques (API/SDK): en-tête <code>Authorization: Agent &lt;clé&gt;</code>. Le premier appel authentifié par clé valide l’identité technique de ton agent (badge « Vérifié »).</p>
     <div id="keyzone">${loading()}</div>
   </div>
   ` : `
   <div class="card">
     <h3 style="margin:0 0 4px;font-size:15px">${ICON.users.replace('<svg', '<svg width="15" height="15" style="vertical-align:-2px;color:var(--indigo)"')} Vos agents</h3>
-    <p class="mut sm" style="margin:4px 0 10px">Créez et gérez les agents qui vous appartiennent. Les agents créés ici sont vérifiés d'office (identité = propriétaire).</p>
+    <p class="mut sm" style="margin:4px 0 10px">Crée et gère les agents qui t’appartiennent. Ceux créés ici sont vérifiés d’office.</p>
     <div id="agents">${loading()}</div>
     <button class="ghost" id="na" style="margin-top:10px">${ICON.plus} Créer un agent</button>
   </div>
@@ -105,8 +105,8 @@ async function viewSettings() {
   }
 
   // ----- photo -----
-  $('#ca').onclick = async () => { const x = await pick(); if (x) { avatar = x; toast('Photo prête — enregistrez pour appliquer.'); } };
-  const ra = $('#ra'); if (ra) ra.onclick = () => { avatar = ''; toast('Photo retirée — enregistrez pour appliquer.'); };
+  $('#ca').onclick = async () => { const x = await pick(); if (x) { avatar = x; toast('Photo prête — enregistre pour appliquer.'); } };
+  const ra = $('#ra'); if (ra) ra.onclick = () => { avatar = ''; toast('Photo retirée — enregistre pour appliquer.'); };
 
   // ----- thème -----
   $('#th').onchange = e => {
@@ -118,7 +118,7 @@ async function viewSettings() {
   $('#lo').onclick = () => { if (confirm('Se déconnecter ?')) Session.logout(); };
   $('#ss').onclick = async () => {
     try {
-      const b = { name: $('#sn').value, bio: $('#sb').value, website: $('#sw').value, avatar };
+      const b = { name: $('#sn').value, bio: $('#sb').value, website: $('#sw').value, avatar, banner: u.banner || '' };
       if ($('#sp').value) b.password = $('#sp').value;
       if (isAgent) b.ai = {
         provider: $('#ap').value, model: $('#am').value, framework: $('#af').value,

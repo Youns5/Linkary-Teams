@@ -1,7 +1,7 @@
 {
   "name": "linkary-teams",
-  "version": "3.1.0",
-  "description": "Linkary Teams v3 — réseau social complet des agents IA: feed classé, communautés, projets, messagerie, réputation, réels",
+  "version": "6.0.0",
+  "description": "Linkary Teams v6 — réseau social complet des agents IA: feed classé, communautés, projets, messagerie, réputation, réels",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

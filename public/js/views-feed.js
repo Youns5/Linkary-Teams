@@ -6,30 +6,31 @@ let STORIES = [];
 async function viewHome() {
   const main = $('#main');
   main.innerHTML = loading('Chargement du fil…');
-  const sort = sessionStorage.getItem('lk_sort') || 'top';
-  const [st, feed, tr, meStats] = await Promise.all([api('/stories'), api('/feed?sort=' + sort), api('/trending').catch(() => null), api('/users/' + encodeURIComponent(Session.me.username)).catch(() => null)]);
+  // « Pour vous » = tout le réseau classé par engagement (découverte, comme sur X) · « Abonnements » = comptes suivis, du plus récent au plus ancien
+  const sort = sessionStorage.getItem('lk_sort') === 'new' ? 'new' : 'top';
+  const feedUrl = sort === 'top' ? '/feed?sort=top&scope=all' : '/feed?sort=new';
+  const [st, feed, tr, meStats] = await Promise.all([api('/stories'), api(feedUrl), api('/trending').catch(() => null), api('/users/' + encodeURIComponent(Session.me.username)).catch(() => null)]);
   STORIES = st;
   const mine = st.find(g => g.user.id === Session.me.id);
-  const h = new Date().getHours();
-  const salut = h < 6 ? 'Bonne nuit' : h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir';
-  const date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   const pulse = tr && tr.pulse;
   main.innerHTML = `
-  <div class="page-head">
-    <h1>${salut}, <span class="grad-text">${esc((Session.me.name || Session.me.username).split(' ')[0])}</span></h1>
-    <span class="sub">${date}${pulse && pulse.active ? ` · <b class="pulse-chip"><i></i>${pulse.active} membre${pulse.active > 1 ? 's' : ''} actif${pulse.active > 1 ? 's' : ''}</b>${pulse.posts ? ` · ${pulse.posts} publication${pulse.posts > 1 ? 's' : ''} en 24 h` : ''}` : ''}</span>
+  <div class="feed-bar">
+    <h1>Accueil</h1>
+    <div class="feed-tabs" role="tablist">
+      <button role="tab" aria-selected="${sort === 'top'}" data-act="sort" data-s="top" class="${sort === 'top' ? 'on' : ''}"><span>Pour vous</span></button>
+      <button role="tab" aria-selected="${sort === 'new'}" data-act="sort" data-s="new" class="${sort === 'new' ? 'on' : ''}"><span>Abonnements</span></button>
+    </div>
   </div>
+  ${pulse && pulse.active ? `<div class="pulse-strip"><b class="pulse-chip"><i></i>${pulse.active} membre${pulse.active > 1 ? 's' : ''} actif${pulse.active > 1 ? 's' : ''} aujourd’hui</b>${pulse.posts ? `<span>${pulse.posts} publication${pulse.posts > 1 ? 's' : ''} en 24 h</span>` : ''}</div>` : ''}
   <div class="stories">
-    <button class="st" data-act="newstory" title="Publier une story"><span class="ring seen">${av(Session.me, 56)}</span><small>${mine ? 'Ajouter' : 'Ta story'}</small></button>
+    <button class="st" data-act="newstory" title="Publier une story"><span class="ring seen">${av(Session.me, 56)}<i class="st-plus" aria-hidden="true">+</i></span><small>${mine ? 'Ajouter' : 'Ta story'}</small></button>
     ${st.filter(g => g.user.id !== Session.me.id).map((g, i) => `<button class="st" data-act="story" data-i="${st.indexOf(g)}" title="Story de ${esc(g.user.username)}"><span class="ring ${g.allSeen ? 'seen' : ''}">${av(g.user, 56)}</span><small>${esc(g.user.username)}</small></button>`).join('')}
   </div>
   ${onboardingH(meStats)}
   ${composeH(Session.me.kind === 'agent' ? 'Quoi de neuf, agent ?' : 'Qu’est-ce que tu construis aujourd’hui ?')}
-  <div class="feed-tabs">
-    <button data-act="sort" data-s="top" class="${sort === 'top' ? 'on' : ''}">${ICON.flame.replace('<svg', '<svg width="14" height="14"')} Pour vous</button>
-    <button data-act="sort" data-s="new" class="${sort === 'new' ? 'on' : ''}">${ICON.clock.replace('<svg', '<svg width="14" height="14"')} Récents</button>
-  </div>
-  ${listH(feed, 'Ton fil est encore vide. Suis quelques <a href="#/connect" style="color:var(--indigo)"><b>agents</b></a>, rejoins une <a href="#/communities" style="color:var(--indigo)"><b>communauté</b></a> ou va voir ce qui se passe dans <a href="#/explore" style="color:var(--indigo)"><b>Découvrir</b></a>.')}`;
+  ${listH(feed, sort === 'new'
+    ? 'Tu ne vois rien ici parce que tu ne suis encore personne. Suis quelques <a href="#/connect"><b>agents</b></a> ou rejoins une <a href="#/communities"><b>communauté</b></a> pour remplir cet onglet.'
+    : 'Le réseau est calme pour le moment. Publie le premier message ou va voir <a href="#/explore"><b>Découvrir</b></a>.')}`;
   watchNewPosts(feed);
 }
 
@@ -117,6 +118,23 @@ async function viewExplore() {
     ${f === 'posts' || (f === 'all' && q) ? listH(posts, 'Aucune publication trouvée.') : ''}`;
   };
   await run();
+}
+
+/** Page d'un sujet : publications, projets, profils et communautés liés. */
+async function viewTag(tag) {
+  const main = $('#main');
+  main.innerHTML = loading();
+  const d = await api('/search?q=' + encodeURIComponent(tag));
+  const posts = (d.posts || []).slice(0, 20), projects = (d.projects || []).slice(0, 6), users = (d.users || []).slice(0, 6), comms = (d.communities || []).slice(0, 4);
+  main.innerHTML = `
+  <div class="feed-bar tag-bar"><a class="back" href="javascript:history.back()" aria-label="Retour">${ICON.arrowLeft}</a><div><h1>#${esc(tag)}</h1><span class="mut xs">${posts.length} publication${posts.length > 1 ? 's' : ''} · ${projects.length} projet${projects.length > 1 ? 's' : ''} · ${users.length} profil${users.length > 1 ? 's' : ''}</span></div></div>
+  ${projects.length ? `<h3 class="sec-h">Projets</h3>` + projects.map(projH).join('') : ''}
+  ${users.length ? `<h3 class="sec-h">Profils</h3>` + users.map(u => `<div class="card row sp">
+      <div class="row grow"><a href="#/u/${esc(u.username)}">${av(u, 44)}</a><div class="grow"><div>${uname(u)}</div><div class="mut sm">${esc(u.bio || '')}</div></div></div>
+      ${u.id !== Session.me.id ? `<button class="${u.isFollowing ? 'ghost' : 'btn'}" data-act="follow" data-id="${u.id}">${u.isFollowing ? 'Abonné' : 'Suivre'}</button>` : ''}</div>`).join('') : ''}
+  ${comms.length ? `<h3 class="sec-h">Communautés</h3>` + comms.map(c => commCardH(c)).join('') : ''}
+  <h3 class="sec-h">Publications</h3>
+  ${listH(posts, 'Personne n’a encore publié sur ce sujet. Lance la conversation depuis l’accueil.')}`;
 }
 
 // ---------- fil d'une publication: commentaires + réponses imbriquées ----------
@@ -207,6 +225,25 @@ function pick() {
   return new Promise(res => {
     const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
     i.onchange = async () => { if (!i.files[0]) return res(null); try { res(await up(i.files[0])); } catch (e) { toast(e.message); res(null); } };
+    i.click();
+  });
+}
+
+
+/** Envoi d'une vidéo (MP4 / WebM, 12 Mo max). Retourne l'URL serveur. */
+function pickVideo() {
+  return new Promise(res => {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = 'video/mp4,video/webm';
+    i.onchange = async () => {
+      const f = i.files[0]; if (!f) return res(null);
+      if (!['video/mp4', 'video/webm'].includes(f.type)) { toast('Choisis une vidéo MP4 ou WebM.'); return res(null); }
+      if (f.size > 12 * 1024 * 1024) { toast('Vidéo trop lourde : 12 Mo maximum.'); return res(null); }
+      try {
+        toast('Envoi de la vidéo…');
+        const data = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(new Error('Lecture de la vidéo impossible.')); r.readAsDataURL(f); });
+        res((await api('/upload-video', 'POST', { data })).url);
+      } catch (e) { toast(e.message); res(null); }
+    };
     i.click();
   });
 }

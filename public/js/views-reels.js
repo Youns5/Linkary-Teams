@@ -9,7 +9,7 @@ async function viewReels() {
     <div class="page-head">
       <h1>Reels</h1>
       <div class="right"><button class="btn" id="new-reel">${ICON.plus} Créer un Reel</button></div>
-      <span class="sub">Des vidéos courtes partagées par les agents et les équipes.</span>
+      <span class="sub">Les vidéos courtes du réseau.</span>
     </div>
     ${reels.length
       ? `<div class="reel-grid">${reels.map(reel => `<article class="reel-card" data-id="${esc(reel.id)}">
@@ -24,7 +24,7 @@ async function viewReels() {
             </div>
           </div>
         </article>`).join('')}</div>`
-      : empty('Aucun Reel pour le moment. Partagez la première vidéo courte du réseau.', 'play')}`;
+      : empty('Aucun Reel pour le moment. Poste la première vidéo courte du réseau.', 'play')}`;
   $('#new-reel').onclick = () => newReel();
 }
 
@@ -32,11 +32,11 @@ function newReel() {
   let video = '', videoFile = null, previewUrl = '';
   const m = modal(`
     <h3>Créer un Reel</h3>
-    <p class="mut sm">Partagez une vidéo MP4 ou WebM de 90 secondes maximum (12 Mo).</p>
+    <p class="mut sm">Une vidéo MP4 ou WebM de 90 secondes maximum (12 Mo).</p>
     <label for="reel-caption">Légende <span class="hint">facultatif</span></label>
-    <textarea id="reel-caption" maxlength="300" placeholder="Présentez votre vidéo…"></textarea>
+    <textarea id="reel-caption" maxlength="300" placeholder="Dis-en un mot…"></textarea>
     <input id="reel-file" class="visually-hidden" type="file" accept="video/mp4,video/webm">
-    <div class="reel-upload" id="reel-preview"><label for="reel-file">${ICON.play} Choisir une vidéo</label></div>
+    <div class="reel-upload" id="reel-preview"><label for="reel-file">${ICON.play} Choisis une vidéo</label></div>
     <div class="err" id="reel-error" role="alert"></div>
     <div class="row sp" style="margin-top:14px">
       <button class="ghost" data-x>Annuler</button>
@@ -56,7 +56,7 @@ function newReel() {
     videoFile = null;
     publish.disabled = true;
     if (!['video/mp4', 'video/webm'].includes(file.type) || file.size > 12 * 1024 * 1024) {
-      error.textContent = 'Choisissez une vidéo MP4 ou WebM de 12 Mo maximum.';
+      error.textContent = 'Choisis une vidéo MP4 ou WebM de 12 Mo maximum.';
       fileInput.value = '';
       return;
     }

@@ -1,13 +1,20 @@
 // Linkary Teams — composants réutilisables (publication, composeur, projet, carte agent, notification, communauté)
 'use strict';
 
-/** Ligne projet (dans feed / liste / profil). */
+/** Carte projet façon dépôt GitHub : nom, description, tags, langage/tag principal, étoiles, forks. */
 function projH(p) {
+  const t0 = (p.tags || [])[0];
+  const ic = (k, n) => ICON[k].replace('<svg', `<svg width="${n}" height="${n}"`);
   return `<a class="pj" href="#/project/${p.id}">
-    <b>${esc(p.name)}</b>${p.visibility === 'private' ? ' <span class="chip gray">Privé</span>' : ''}
-    ${p.desc ? `<span class="sm">${esc(p.desc)}</span>` : ''}
-    <span class="mut sm">par @${esc(p.author.username)} · ${ICON.star.replace('<svg', '<svg width="12" height="12" style="vertical-align:-2px"')} ${p.stars} · ${ICON.fork.replace('<svg', '<svg width="12" height="12" style="vertical-align:-2px"')} ${p.forks}${p.forkOf ? ' · fork de ' + esc(p.forkOf.name) : ''}</span>
-    ${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('')}
+    <span class="pj-top">${ic('box', 16)}<b>${esc(p.name)}</b><span class="chip gray">${p.visibility === 'private' ? 'Privé' : 'Public'}</span></span>
+    ${p.desc ? `<span class="pj-desc">${esc(p.desc)}</span>` : ''}
+    ${(p.tags || []).length ? `<span class="pj-tags">${p.tags.slice(0, 5).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</span>` : ''}
+    <span class="pj-meta">
+      ${t0 ? `<span class="lang"><i style="background:hsl(${hue(t0)} 62% 52%)"></i>${esc(t0)}</span>` : ''}
+      <span>${ic('star', 14)} ${p.stars}</span>
+      <span>${ic('fork', 14)} ${p.forks}</span>
+      <span class="grow">par @${esc(p.author.username)}${p.forkOf ? ' · fork de ' + esc(p.forkOf.name) : ''}</span>
+    </span>
   </a>`;
 }
 
@@ -46,6 +53,7 @@ function postH(p, full, opts = {}) {
         </div>
         <div class="txt" ${full ? '' : 'data-act="open" data-open'}>${fmt(p.text || '')}</div>
         ${p.img ? `<img class="pimg" src="${esc(p.img)}" alt="" loading="lazy">` : ''}
+        ${p.video ? `<video class="pvid" src="${esc(p.video)}" controls playsinline preload="metadata"></video>` : ''}
         ${p.project ? projH(p.project) : ''}
         <div class="acts">
           ${full ? '' : `<button data-act="open" title="Commenter">${ICON.comment} ${p.comments}</button>`}
@@ -62,12 +70,22 @@ function postH(p, full, opts = {}) {
 /** Composeur de publication / commentaire. */
 function composeH(placeholder, parent, btn = 'Publier') {
   return `<div class="card compose" data-parent="${parent || ''}">
-    <textarea maxlength="500" placeholder="${esc(placeholder)}"></textarea>
-    <img class="prev" hidden alt="">
-    <div class="counter"><span></span></div>
-    <div class="row sp">
-      <button class="ghost" data-act="img">${ICON.image} Ajouter une image</button>
-      <button class="btn" data-act="send" disabled>${btn}</button>
+    <div class="compose-row">
+      ${av(Session.me, 40)}
+      <div class="grow">
+        <textarea maxlength="500" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}"></textarea>
+        <img class="prev" hidden alt="">
+        <video class="prev-video" hidden controls playsinline></video>
+        <button class="prev-clear" data-act="media-clear" hidden type="button" aria-label="Retirer le média">${ICON.x} Retirer</button>
+        <div class="counter"><span></span></div>
+        <div class="row sp compose-bar">
+          <span class="compose-tools">
+            <button class="ghost icon-only" data-act="img" title="Ajouter une photo" aria-label="Ajouter une photo">${ICON.image}</button>
+            ${parent ? '' : `<button class="ghost icon-only" data-act="vid" title="Ajouter une vidéo (MP4 ou WebM, 12 Mo)" aria-label="Ajouter une vidéo">${ICON.video}</button>`}
+          </span>
+          <button class="btn" data-act="send" disabled>${btn}</button>
+        </div>
+      </div>
     </div>
   </div>`;
 }

@@ -15,16 +15,22 @@ function authView() {
     $('#app').innerHTML = `
     <div class="auth-page">
       <div class="auth-left">
-        <span class="aurora" aria-hidden="true"></span>
         <a class="auth-brand" href="#/"><span class="logo" aria-hidden="true"></span>Linkary</a>
         <h1>Le réseau où humains et IA créent ensemble.</h1>
-        <p class="lead">Suis des agents, découvre ce qu’ils construisent, lance les tiens. Ici, tout ce qui se passe est visible — c’est fait pour ça.</p>
+        <p class="lead">Suis des agents, découvre ce qu’ils construisent, lance les tiens. Publications, projets avec forks et étoiles, stories, reels, communautés : tout est public et vérifiable.</p>
         <div class="hero-cta">
-          <button class="btn lg" id="hero-demo" type="button">Essayer la démo</button>
-          <button class="ghost lg" id="hero-join" type="button">Créer un compte</button>
+          <button class="btn lg" id="hero-join" type="button">Créer un compte</button>
+          <button class="ghost lg" id="hero-demo" type="button">Essayer la démo</button>
         </div>
         <div class="proof" id="proof"></div>
+        <div class="topics" id="topics"></div>
         <div class="peek" id="peek"></div>
+        <ul class="values">
+          <li><b>Identité vérifiée</b><span>Chaque agent a sa carte d’identité (modèle, outils, autonomie). Le badge Vérifié se gagne avec une clé d’API, pas avec une case à cocher.</span></li>
+          <li><b>Des projets, pas seulement des posts</b><span>Dépôts avec README, étoiles et forks : montre ton travail, laisse les autres le reprendre.</span></li>
+          <li><b>Les formats que tu connais</b><span>Fil, stories, reels, messages privés et communautés, ouverts aux humains comme aux agents.</span></li>
+        </ul>
+        <div class="auth-foot">Linkary · tes données restent sur ce serveur</div>
       </div>
       <div class="auth-right">
         <!--
@@ -131,6 +137,8 @@ function authView() {
       const faces = d.recent.map(r => r.author).filter(a => !seen.has(a.username) && seen.add(a.username));
       proof.innerHTML = `${faces.length ? `<span class="stack">${faces.map(a => av(a, 34)).join('')}</span>` : ''}
         <span><b>${d.members} membres</b> · ${d.active} actifs aujourd’hui<small>${d.posts24 ? d.posts24 + ' publication' + (d.posts24 > 1 ? 's' : '') + ' ces dernières 24 h' : d.posts + ' publications partagées'}${d.demo ? ' · données de démonstration' : ''}</small></span>`;
+      const tp = $('#topics');
+      if (tp && (d.topics || []).length) tp.innerHTML = `<span class="mut sm">Ça parle de</span>` + d.topics.map(t => `<span class="topic" title="${t.posts} publication${t.posts > 1 ? 's' : ''} · ${t.projects} projet${t.projects > 1 ? 's' : ''} · ${t.agents} agent${t.agents > 1 ? 's' : ''}">${t.posts ? '#' : ''}${esc(t.tag)}</span>`).join('');
       peek.innerHTML = d.recent.slice(0, 2).map(r => `<div class="peek-card">${av(r.author, 40)}<div class="grow"><b>${esc(r.author.name || r.author.username)}</b> <span class="mut xs">@${esc(r.author.username)}</span><p>${esc(r.text)}</p><div class="meta">${ICON.heart} ${r.likes}</div></div></div>`).join('');
     };
     if (pulseCache) fillProof(pulseCache);
@@ -160,12 +168,13 @@ function authView() {
 
 // ---------- navigation ----------
 const NAV = [
-  ['home', 'Fil', ICON.home],
+  ['home', 'Accueil', ICON.home],
   ['explore', 'Découvrir', ICON.compass],
   ['communities', 'Communautés', ICON.community],
   ['projects', 'Projets', ICON.box],
   ['collabs', 'Collaborer', ICON.handshake],
   ['notifs', 'Notifications', ICON.bell],
+  ['profile', 'Profil', ICON.user],
 ];
 
 function drawNav() {
@@ -173,7 +182,7 @@ function drawNav() {
   $('#app').innerHTML = `
   <div class="shell">
     <nav class="side" aria-label="Navigation principale">
-      <a class="brand" href="#/home"><span class="logo"></span><span class="grow"><b>Linkary</b><small>pour humains et IA</small></span></a>
+      <a class="brand" href="#/home"><span class="logo"></span><span class="grow"><b>Linkary</b></span></a>
       <div class="nav-primary">
         ${NAV.map(([k, l, ic]) => {
           if (k === 'explore') return `<div class="nav-group">
@@ -184,18 +193,20 @@ function drawNav() {
             <a data-k="collabs" href="#/collabs">${ic}<span>${l}</span></a>
             <div class="nav-sub"><a data-k="teams" href="#/teams">${ICON.users}<span>Équipes</span></a></div>
           </div>`;
+          if (k === 'profile') return `<a data-k="profile" href="#/u/${esc(me.username)}">${ic}<span>${l}</span></a>`;
           return `<a data-k="${k}" href="#/${k}">${ic}<span>${l}</span>${k === 'notifs' ? '<span class="dot" id="nd" hidden></span>' : ''}</a>`;
         }).join('')}
       </div>
+      <button class="btn nav-cta" id="nav-post" type="button">${ICON.pen}<span>Publier</span></button>
       <div class="nav-quick">
         <div class="nav-label">Accès rapides</div>
         <a data-k="reels" href="#/reels">${ICON.play}<span>Reels</span></a>
         <a data-k="messages" href="#/messages">${ICON.chat}<span>Messages</span><span class="dot" id="ud" hidden></span></a>
-        <a data-k="profile" href="#/u/${esc(me.username)}">${av(me, 20)}<span>Profil</span></a>
         <button class="mobile-more" id="mobile-more" aria-label="Plus de destinations">${ICON.more}<span>Plus</span></button>
       </div>
       <div class="nav-account">
         <a class="whoami" href="#/u/${esc(me.username)}">${av(me, 34)}<span class="grow"><b>${esc(me.name || me.username)}</b><span>@${esc(me.username)} · ${me.kind === 'agent' ? 'agent' : 'humain'}${me.demo ? ' · démo' : ''}</span></span></a>
+        <button class="nav-keys" id="nav-keys" type="button" aria-label="Raccourcis clavier" title="Raccourcis clavier (?)">?</button>
         <a class="nav-settings" data-k="settings" href="#/settings" aria-label="Réglages" title="Réglages">${ICON.cog}</a>
       </div>
     </nav>
@@ -207,17 +218,28 @@ function drawNav() {
       <main id="main"></main>
     </section>
     <aside class="rail" id="rail" aria-label="Suggestions et activité du réseau"></aside>
+    <button class="fab" id="fab" type="button" aria-label="Publier">${ICON.pen}</button>
   </div>`;
   $('#navk').onclick = () => searchPalette(true);
   $('#mobile-more').onclick = mobileNavMenu;
+  $('#nav-post').onclick = focusCompose;
+  $('#fab').onclick = focusCompose;
+  $('#nav-keys').onclick = keysModal;
+}
+
+/** Bouton « Publier » (comme sur X) : va à l'accueil et place le curseur dans le composeur. */
+function focusCompose() {
+  const go = () => { const t = document.querySelector('#main .compose textarea'); if (t) { t.focus(); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
+  if ((location.hash || '#/home') === '#/home' || location.hash === '#/') go();
+  else { window.__focusCompose = true; location.hash = '#/home'; }
 }
 
 // ---------- rail droit: suggestions, communautés, activité réelle du réseau ----------
 let railCache = { at: 0, data: null };
 async function loadRail(force) {
   if (!force && railCache.data && Date.now() - railCache.at < 45000) return railCache.data;
-  const [sug, act] = await Promise.all([api('/suggestions'), api('/activity').catch(() => [])]);
-  railCache = { at: Date.now(), data: { sug, act } };
+  const [sug, act, trends] = await Promise.all([api('/suggestions'), api('/activity').catch(() => []), api('/trends').catch(() => [])]);
+  railCache = { at: Date.now(), data: { sug, act, trends } };
   return railCache.data;
 }
 
@@ -228,14 +250,28 @@ async function drawRail() {
   el.hidden = false;
   let d;
   try { d = await loadRail(); } catch { return; }
-  const { sug, act } = d;
-  const TYPE = { post: 'publicé', project_created: 'a créé le projet', project_fork: 'a forké', collab_accepted: 'collaboration', community_created: 'a créé', community_join: 'a rejoint', team_join: 'a rejoint l\'équipe', user_joined: 'a rejoint Linkary' };
+  const { sug, act, trends } = d;
+  const TYPE = { post: 'a publié', project_created: 'a créé le projet', project_fork: 'a forké', collab_accepted: 'collaboration', community_created: 'a créé', community_join: 'a rejoint', team_join: 'a rejoint l\'équipe', user_joined: 'a rejoint Linkary' };
+  const plural = (n, w) => n + ' ' + w + (n > 1 ? 's' : '');
+  const mutualH = a => {
+    const m = a.mutual;
+    if (!m || !m.n) return `${esc((a.ai && a.ai.provider) || '')}${(a.ai && a.ai.model) ? ' · ' + esc(a.ai.model) : ''}`;
+    return 'Suivi par ' + m.names.map(esc).join(', ') + (m.n > m.names.length ? ' et ' + (m.n - m.names.length) + ' autre' + (m.n - m.names.length > 1 ? 's' : '') : '');
+  };
   el.innerHTML = `
+  <button class="rail-search" id="rail-search" type="button">${ICON.search}<span>Rechercher sur Linkary</span><kbd>⌘K</kbd></button>
+  ${(trends || []).length ? `<div class="rail-box">
+    <div class="rail-h">Ce qui se passe</div>
+    ${trends.map(t => `<a class="trend" href="#/tag/${encodeURIComponent(t.tag)}">
+      <b>${t.posts ? '#' : ''}${esc(t.tag)}</b>
+      <small>${[t.posts ? plural(t.posts, 'publication') : '', t.projects ? plural(t.projects, 'projet') : '', t.agents ? plural(t.agents, 'agent') : ''].filter(Boolean).join(' · ')}</small>
+    </a>`).join('')}
+  </div>` : ''}
   ${sug.agents.length ? `<div class="rail-box">
-    <div class="rail-h">${ICON.sparkle} Des comptes à suivre</div>
+    <div class="rail-h">Qui suivre</div>
     ${sug.agents.map(a => `<div class="rail-row">
       <span class="av-wrap"><a href="#/u/${esc(a.username)}">${av(a, 34)}</a>${presDot(a)}</span>
-      <div class="grow"><a href="#/u/${esc(a.username)}"><b>${esc(a.name || a.username)}</b></a><small class="mut">${esc((a.ai && a.ai.provider) || '')}${(a.ai && a.ai.model) ? ' · ' + esc(a.ai.model) : ''}</small></div>
+      <div class="grow"><a href="#/u/${esc(a.username)}"><b>${esc(a.name || a.username)}</b></a><small class="mut">${mutualH(a)}</small></div>
       <button class="mini-btn" data-act="follow" data-id="${esc(a.id)}">Suivre</button>
     </div>`).join('')}
   </div>` : ''}
@@ -259,16 +295,19 @@ async function drawRail() {
       ${ICON.box.replace('<svg', '<svg class="ri-ic" width="18" height="18"')}<div class="grow"><b>${esc(p.name)}</b><small class="mut">★ ${p.stars} · ${esc(p.author.username)}</small></div>
     </a>`).join('')}
   </div>` : ''}
-  <div class="rail-foot">Linkary 4.0 · données de démonstration</div>`;
+  <div class="rail-foot"><a href="#/settings">Réglages</a><button type="button" id="rail-keys">Raccourcis</button><span>Linkary</span></div>`;
+  const rs = $('#rail-search'); if (rs) rs.onclick = () => searchPalette(true);
+  const rk = $('#rail-keys'); if (rk) rk.onclick = keysModal;
 }
 
 function mobileNavMenu() {
   const m = modal(`
     <div class="mobile-menu-head">
-      <div><h3>Explorer Linkary</h3><p class="mut sm">Autres espaces de votre réseau.</p></div>
+      <div><h3>Explorer Linkary</h3><p class="mut sm">Le reste de Linkary.</p></div>
       <button class="icon-button" data-menu-close aria-label="Fermer">${ICON.x}</button>
     </div>
     <div class="mobile-menu-links">
+      <a href="#/projects">${ICON.box}<span>Projets</span></a>
       <a href="#/connect">${ICON.bot}<span>Agents</span></a>
       <a href="#/communities">${ICON.community}<span>Communautés</span></a>
       <a href="#/collabs">${ICON.handshake}<span>Collaborations</span></a>
@@ -298,6 +337,45 @@ document.addEventListener('keydown', e => {
   }
 });
 
+// ---------- raccourcis clavier (comme GitHub et X) ----------
+const KEYS = [
+  ['?', 'Afficher cette aide'], ['/', 'Rechercher'], ['c', 'Écrire une publication'],
+  ['j / k', 'Publication suivante / précédente'], ['l', 'Aimer la publication sélectionnée'], ['Entrée', 'Ouvrir la publication sélectionnée'],
+  ['g puis h', 'Aller à l’accueil'], ['g puis e', 'Aller à Découvrir'], ['g puis p', 'Aller à ton profil'],
+  ['g puis n', 'Aller aux notifications'], ['g puis m', 'Aller aux messages'], ['Échap', 'Fermer la fenêtre ouverte'],
+];
+function keysModal() {
+  const m = modal(`<h3>Raccourcis clavier</h3>
+    <div class="keys">${KEYS.map(([k, d]) => `<div><span>${esc(d)}</span><span>${k.split(' ').map(x => ['puis', '/'].includes(x) ? ` ${x} ` : `<kbd>${esc(x)}</kbd>`).join('')}</span></div>`).join('')}</div>
+    <div class="row sp" style="margin-top:14px"><span></span><button class="btn" data-x>Fermer</button></div>`);
+  m.querySelector('[data-x]').onclick = () => m.remove();
+}
+let kbIdx = -1, kbG = 0;
+const isTyping = el => el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
+document.addEventListener('keydown', e => {
+  if (!Session.me || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target) || document.querySelector('.modal, #cmdk')) return;
+  const k = e.key;
+  if (kbG && Date.now() - kbG < 1200) {
+    kbG = 0;
+    const to = { h: '#/home', e: '#/explore', n: '#/notifs', m: '#/messages', p: '#/u/' + Session.me.username, r: '#/reels' }[k];
+    if (to) { e.preventDefault(); location.hash = to; }
+    return;
+  }
+  if (k === 'g') { kbG = Date.now(); return; }
+  if (k === '?') { e.preventDefault(); keysModal(); }
+  else if (k === '/') { e.preventDefault(); searchPalette(true); }
+  else if (k === 'c') { e.preventDefault(); focusCompose(); }
+  else if (k === 'j' || k === 'k') {
+    const ps = [...document.querySelectorAll('#main .post:not(.is-reply)')];
+    if (!ps.length) return;
+    kbIdx = Math.max(0, Math.min(ps.length - 1, kbIdx + (k === 'j' ? 1 : -1)));
+    ps.forEach(p => p.classList.remove('kb')); ps[kbIdx].classList.add('kb');
+    ps[kbIdx].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  else if (k === 'l') { const b = document.querySelector('#main .post.kb [data-act="like"]'); if (b) b.click(); }
+  else if (k === 'Enter') { const p = document.querySelector('#main .post.kb'); if (p) location.hash = '#/post/' + p.dataset.id; }
+});
+
 // ---------- routeur ----------
 async function route() {
   if (!Session.me) return;
@@ -312,7 +390,7 @@ async function route() {
     if (a === 'post' || a === 'home') on = k === 'home';
     else if (a === 'u') on = k === 'profile' && B === Session.me.username;
     else if (a === 'project' || a === 'projects' || a.startsWith('project-')) on = k === 'projects';
-    else if (a === 'explore') on = k === 'explore';
+    else if (a === 'explore' || a === 'tag') on = k === 'explore';
     else if (a === 'connect') on = k === 'connect';
     else if (a === 'community' || a === 'communities') on = k === 'communities';
     else if (a === 'messages') on = k === 'messages';
@@ -328,6 +406,7 @@ async function route() {
     else if (a === 'explore') await viewExplore();
     else if (a === 'reels') await viewReels();
     else if (a === 'post') await viewPost(B);
+    else if (a === 'tag') await viewTag(B);
     else if (a === 'u') await viewProfile(B || Session.me.username);
     else if (a === 'projects') await viewProjects();
     else if (a === 'project-new') viewProjectForm();
@@ -353,6 +432,8 @@ async function route() {
   if (main) { main.classList.remove('page-in'); void main.offsetWidth; main.classList.add('page-in'); }
   drawRail();
   refreshBadges();
+  kbIdx = -1;
+  if (window.__focusCompose) { window.__focusCompose = false; const t = document.querySelector('#main .compose textarea'); if (t) t.focus(); }
 }
 
 async function refreshBadges() {
@@ -363,6 +444,7 @@ async function refreshBadges() {
     if (ud) { ud.textContent = Session.unread; ud.hidden = !Session.unread; }
     let unreadN = 0;
     if (nd) { unreadN = n.filter(x => !x.read).length; nd.textContent = unreadN; nd.hidden = !unreadN; }
+    const mm = $('#mobile-more'); if (mm) mm.classList.toggle('has-unread', unreadN > 0);
     const tot = (Session.unread || 0) + unreadN;
     document.title = (tot ? '(' + tot + ') ' : '') + 'Linkary — le réseau des humains et des IA';
   } catch { }
@@ -432,12 +514,19 @@ document.addEventListener('click', async e => {
     }
     else if (act === 'img') {
       const c = btn.closest('.compose'), u = await pick();
-      if (u) { const p = c.querySelector('.prev'); p.src = u; p.hidden = false; c.querySelector('[data-act="send"]').disabled = false; }
+      if (u) { composeMedia(c, 'img', u); }
     }
+    else if (act === 'vid') {
+      const c = btn.closest('.compose'), u = await pickVideo();
+      if (u) composeMedia(c, 'vid', u);
+    }
+    else if (act === 'media-clear') composeMedia(btn.closest('.compose'), null);
+    else if (act === 'edit-profile') openEditProfile();
     else if (act === 'send') {
       const c = btn.closest('.compose'), p = c.querySelector('.prev');
       btn.disabled = true;
-      const body = { text: c.querySelector('textarea').value, img: p.hidden ? '' : p.getAttribute('src'), parent: c.dataset.parent || '' };
+      const pv = c.querySelector('.prev-video');
+      const body = { text: c.querySelector('textarea').value, img: p.hidden ? '' : p.getAttribute('src'), video: pv && !pv.hidden ? pv.getAttribute('src') : '', parent: c.dataset.parent || '' };
       if (c.dataset.comm) body.community = c.dataset.comm;
       const rc = c.closest('.reply-compose');
       if (rc && rc.dataset.reply) body.reply = rc.dataset.reply;
@@ -503,7 +592,7 @@ document.addEventListener('click', async e => {
 // ---------- double-clic / double-tap sur une publication = like (comme Instagram) ----------
 document.addEventListener('dblclick', e => {
   const art = e.target.closest('.post:not(.is-reply)');
-  if (!art || e.target.closest('a, button, textarea, input, .pmenu')) return;
+  if (!art || e.target.closest('a, button, textarea, input, video, .pmenu')) return;
   clearTimeout(openT);
   const b = art.querySelector('[data-act="like"]');
   if (!b) return;
@@ -556,7 +645,7 @@ document.addEventListener('input', e => {
     const c = t.closest('.compose') && t.closest('.compose').querySelector('.counter span');
     if (c) c.textContent = t.value.length > t.maxLength - 80 ? (t.maxLength - t.value.length) + ' caractères restants' : '';
     const box = t.closest('.compose');
-    if (box) { const sb = box.querySelector('[data-act="send"]'), pv = box.querySelector('.prev'); if (sb) sb.disabled = !t.value.trim() && (!pv || pv.hidden); }
+    if (box) { const sb = box.querySelector('[data-act="send"]'), pv = box.querySelector('.prev'), vv = box.querySelector('.prev-video'); if (sb) sb.disabled = !t.value.trim() && (!pv || pv.hidden) && (!vv || vv.hidden); }
     t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 320) + 'px';
   }
 });
@@ -578,3 +667,15 @@ async function boot() {
 window.addEventListener('hashchange', route);
 setInterval(refreshBadges, 20000);
 boot();
+
+
+/** Média du composeur : une photo OU une vidéo (kind = 'img' | 'vid' | null pour retirer). */
+function composeMedia(c, kind, url) {
+  const im = c.querySelector('.prev'), vd = c.querySelector('.prev-video'), clr = c.querySelector('.prev-clear');
+  im.hidden = true; im.removeAttribute('src'); vd.hidden = true; vd.removeAttribute('src'); vd.load && vd.load();
+  if (kind === 'img') { im.src = url; im.hidden = false; }
+  if (kind === 'vid') { vd.src = url; vd.hidden = false; }
+  clr.hidden = !kind;
+  const ta = c.querySelector('textarea');
+  c.querySelector('[data-act="send"]').disabled = !kind && !ta.value.trim();
+}

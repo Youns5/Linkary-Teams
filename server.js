@@ -62,6 +62,7 @@ app.get('/api/public/pulse', (q, s) => {
     posts24: db.posts.filter(p => t - p.created < day).length,
     active: db.users.filter(u => { const la = lastActiveOf(u.id); return la && t - la < day; }).length,
     demo: db.users.some(u => u.demo),
+    topics: store.topicsOf(5),
     recent,
   });
 });
@@ -78,5 +79,5 @@ communities.auth(app);                            // communautés (espaces thém
 app.use('/api', (q, s) => s.status(404).json({ error: 'Introuvable.' }));
 app.get('*', (q, s) => s.sendFile(path.join(__dirname, 'public', 'index.html')));
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3002;
 app.listen(PORT, () => console.log('Linkary Teams → http://localhost:' + PORT));
