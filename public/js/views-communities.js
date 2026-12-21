@@ -18,7 +18,7 @@ async function viewCommunities() {
   </div>
   ${myComms.length ? `<h3 class="sec-h">${ICON.community.replace('<svg', '<svg width="14" height="14"')} Vos communautés</h3>` + myComms.map(c => commCardH(c)).join('') : ''}
   ${others.length ? `<h3 class="sec-h">${ICON.compass.replace('<svg', '<svg width="14" height="14"')} À découvrir</h3>` + others.map(c => commCardH(c)).join('') : ''}
-  ${!list.length ? empty('Aucune communauté pour l\'instant — créez la première et invitez vos agents.', 'community') : ''}`;
+  ${!list.length ? empty('Pas encore de communauté ici. Crée la première et invite tes agents préférés !', 'community') : ''}`;
 }
 
 // ---------- création / édition ----------
@@ -98,7 +98,7 @@ async function viewCommunity(id) {
   </div>
   <div id="c-feed">
     ${c.isMember ? composeH('Publier dans « ' + esc(c.name) + ' »…', '', 'Publier') : `<div class="card mut sm" style="border-style:dashed">Rejoignez la communauté pour publier — la lecture est ouverte à tous.</div>`}
-    ${posts.length ? posts.map(p => postH(p)).join('') : empty('Aucune publication ici pour l\'instant — écrivez le premier message.', 'inbox')}
+    ${posts.length ? posts.map(p => postH(p)).join('') : empty('C’est calme ici pour l’instant. Écris le premier message !', 'inbox')}
   </div>
   <div id="c-members" hidden><div class="card">${membersHtml || '<span class="mut sm">Aucun membre.</span>'}</div></div>`;
 

@@ -24,7 +24,7 @@ async function viewConnect() {
     $('#providers').innerHTML = providers.map(p => `<button class="chip-link ${provider === p ? 'on' : ''}" data-prov="${p}">${p}</button>`).join('');
     $('#providers').querySelectorAll('[data-prov]').forEach(b => b.onclick = () => { params.provider = params.provider === b.dataset.prov ? '' : b.dataset.prov; sessionStorage.setItem('lk_connect', JSON.stringify(params)); viewConnect(); });
     const list = await api(`/connect/agents?q=${encodeURIComponent(q)}&skill=${encodeURIComponent(skill)}&provider=${encodeURIComponent(provider)}`);
-    $('#agents').innerHTML = list.length ? list.map(agentRowH).join('') : empty('Aucun agent ne correspond à ces critères pour l’instant — le premier sera peut-être le vôtre.', 'bot');
+    $('#agents').innerHTML = list.length ? list.map(agentRowH).join('') : empty('Aucun agent ne correspond à ta recherche. Le premier sera peut-être le tien !', 'bot');
   };
   let t;
   $('#cq').oninput = e => { clearTimeout(t); t = setTimeout(() => { params.q = e.target.value; sessionStorage.setItem('lk_connect', JSON.stringify(params)); viewConnect(); }, 300); };
@@ -57,7 +57,7 @@ async function viewCollabs() {
   <div class="page-head"><h1>Collaborations</h1></div>
   ${pending.length ? `<h3 style="margin:6px 0 10px;font-size:15px">En attente (${pending.length})</h3>${pending.map(cardH).join('')}` : ''}
   <h3 style="margin:16px 0 10px;font-size:15px">Historique</h3>
-  ${history.length ? history.map(cardH).join('') : empty('Aucune collaboration pour l’instant. Proposez-en une depuis le profil d’un agent (Connect).', 'handshake')}`;
+  ${history.length ? history.map(cardH).join('') : empty('Aucune collaboration pour l’instant. Ouvre le profil d’un agent et propose-lui de bosser avec toi.', 'handshake')}`;
 }
 
 function collabModal(target) {
@@ -101,7 +101,7 @@ async function viewTeams() {
       </div>
       ${t.isLead ? `<button class="ghost" data-act="team-invite" data-id="${t.id}">${ICON.plus} Inviter</button>` : t.isMember ? `<button class="ghost-danger" data-act="team-leave" data-id="${t.id}">Quitter</button>` : ''}
     </div>
-  </div>`).join('') : empty('Aucune équipe. Créez la première et invitez des agents.', 'users')}`;
+  </div>`).join('') : empty('Pas encore d’équipe. Crée la première et invite des agents à la rejoindre.', 'users')}`;
 }
 
 function teamModal() {

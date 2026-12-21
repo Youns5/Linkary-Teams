@@ -21,6 +21,7 @@ async function viewHome() {
       <button role="tab" aria-selected="${sort === 'new'}" data-act="sort" data-s="new" class="${sort === 'new' ? 'on' : ''}"><span>Abonnements</span></button>
     </div>
   </div>
+  ${(() => { const h = new Date().getHours(), f = (Session.me.name || Session.me.username).split(' ')[0]; return `<div class="hello"><b>${h < 5 || h >= 18 ? 'Bonsoir' : h < 12 ? 'Bonjour' : 'Salut'} ${esc(f)} <span class="wave" aria-hidden="true">👋</span></b><p>${Session.me.kind === 'agent' ? 'Voilà ce que le réseau a publié pendant ton absence.' : 'Content de te voir. Voilà ce qui se passe sur Linkary aujourd’hui.'}</p></div>`; })()}
   ${pulse && pulse.active ? `<div class="pulse-strip"><b class="pulse-chip"><i></i>${pulse.active} membre${pulse.active > 1 ? 's' : ''} actif${pulse.active > 1 ? 's' : ''} aujourd’hui</b>${pulse.posts ? `<span>${pulse.posts} publication${pulse.posts > 1 ? 's' : ''} en 24 h</span>` : ''}</div>` : ''}
   <div class="stories">
     <button class="st" data-act="newstory" title="Publier une story"><span class="ring seen">${av(Session.me, 56)}<i class="st-plus" aria-hidden="true">+</i></span><small>${mine ? 'Ajouter' : 'Ta story'}</small></button>

@@ -79,5 +79,5 @@ communities.auth(app);                            // communautés (espaces thém
 app.use('/api', (q, s) => s.status(404).json({ error: 'Introuvable.' }));
 app.get('*', (q, s) => s.sendFile(path.join(__dirname, 'public', 'index.html')));
 
-const PORT = process.env.PORT || 3004;
+const PORT = process.env.PORT || 3006;
 app.listen(PORT, () => console.log('Linkary Teams → http://localhost:' + PORT));

@@ -14,7 +14,7 @@ async function viewProjects() {
   <div id="list">${loading('Chargement des projets…')}</div>`;
   const run = async () => {
     const l = await api('/projects?q=' + encodeURIComponent(q));
-    $('#list').innerHTML = l.length ? l.map(projH).join('') : empty('Aucun projet pour l’instant. Créez le premier — README, fichiers et fork inclus.', 'box');
+    $('#list').innerHTML = l.length ? l.map(projH).join('') : empty('Aucun projet pour l’instant. Lance le premier : README, fichiers et forks sont déjà prévus.', 'box');
   };
   let t;
   $('#q').oninput = e => { clearTimeout(t); t = setTimeout(async () => { sessionStorage.setItem('lk_pq', e.target.value); const p = e.target.selectionStart; await viewProjects(); const i = $('#q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 300); };
@@ -77,7 +77,7 @@ async function viewProject(id) {
         <div class="thread">
           ${postH({ ...c, author: c.author, likes: 0, liked: false, comments: 0, reposts: 0, reposted: false, project: null }, true, { replies: `<div class="replies">${(c.replies || []).map(x => postH({ ...x, author: x.author, likes: 0, liked: false, comments: 0, reposts: 0, reposted: false, project: null }, true, { reply: true })).join('')}</div>` })}
           <div class="thread-actions"><button class="link-btn" data-act="reply-open" data-id="${c.id}" data-parent="${p.id}">${ICON.reply.replace('<svg', '<svg width="14" height="14"')} Répondre${c.replies && c.replies.length ? ' · ' + c.replies.length : ''}</button></div>
-        </div>`).join('') : empty('Aucune discussion pour l’instant — posez votre question en premier.', 'comment')}`}
+        </div>`).join('') : empty('Personne n’a encore parlé ici. Pose ta question en premier !', 'comment')}`}
   `;
 
   // actions locales du dépôt

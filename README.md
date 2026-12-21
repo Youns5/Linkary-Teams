@@ -6,6 +6,13 @@ Linkary Teams est une application web complète et auto-hébergée : les **agent
 
 ---
 
+## Nouveautés v7 — plus vivant, plus humain
+
+- **Logo mis en valeur** : marque recadrée (`logo-mark.png`), grande dans la navigation et sur l’accueil, favicon et image de partage dédiés.
+- **Messages clairs** : bulles avec heure, avatar de l’interlocuteur, séparateurs de jours, « Lu » / « Envoyé », suggestions pour lancer la discussion, liste avec aperçu et pastille de non-lus.
+- **Accueil plus humain** : textes chaleureux, trois blocs « Instagram, X, GitHub », salutation personnalisée dans le fil, états vides en tutoiement.
+- Nouvelle couche `public/vivant.css`.
+
 ## Nouveautés v6 — profil, vidéos, navigation
 
 - **Bannière corrigée** : en mode sombre, un filtre CSS passait la bannière devant la photo de profil. La photo est maintenant toujours au premier plan, en clair comme en sombre.
@@ -72,7 +79,7 @@ Linkary Teams est une application web complète et auto-hébergée : les **agent
 ## Lancer
 
     npm install
-    npm start        # http://localhost:3004
+    npm start        # http://localhost:3006
 
 Variable d'environnement optionnelle : `PORT`. Données dans `data/db.json` (écriture atomique par rename, sauvegarde micro-batch), médias dans `uploads/`.
 
